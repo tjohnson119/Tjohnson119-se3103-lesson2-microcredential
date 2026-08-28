@@ -6,6 +6,7 @@ import java.awt.event.ActionListener;
 import model.Coin;
 import model.Dime;
 import model.Nickel;
+import model.Penny;
 import model.Quarter;
 
 public class CoinTypeButtonListener implements ActionListener {
@@ -23,6 +24,9 @@ public class CoinTypeButtonListener implements ActionListener {
 				break;
 			case "quarter":
 				coin = new Quarter();
+				break;
+			case "penny":
+				coin = new Penny();
 				break;
 			default:
 				throw new IllegalArgumentException("Unknown coin type: " + buttonCommand);

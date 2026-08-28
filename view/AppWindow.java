@@ -17,6 +17,7 @@ import controller.RemoveButtonListener;
 import model.Coin;
 import model.Dime;
 import model.Nickel;
+import model.Penny;
 import model.Quarter;
 
 public class AppWindow extends JFrame {
@@ -28,6 +29,7 @@ public class AppWindow extends JFrame {
 	public static final String NICKEL_BUTTON_ACTION = "nickel";
 	public static final String DIME_BUTTON_ACTION = "dime";
 	public static final String QUARTER_BUTTON_ACTION = "quarter";
+	public static final String PENNY_BUTTON_ACTION = "penny";
 	public static final String INSERT_BUTTON_ACTION = "Insert";
 	public static final String REMOVE_BUTTON_ACTION = "Remove";
 
@@ -46,28 +48,35 @@ public class AppWindow extends JFrame {
 		JPanel coinTypePanel = new JPanel();
 		coinTypePanel.setBorder(new TitledBorder("Coin Type"));
 
-		// 3 radio button
+		// 4 radio button
 		Coin selectedCoin = App.coinDispenser.selectedCoin;
+		JRadioButton pennyButton = new JRadioButton(PENNY_BUTTON_ACTION, selectedCoin instanceof Penny);
 		JRadioButton nickelButton = new JRadioButton(NICKEL_BUTTON_ACTION, selectedCoin instanceof Nickel);
 		JRadioButton dimeButton = new JRadioButton(DIME_BUTTON_ACTION, selectedCoin instanceof Dime);
 		JRadioButton quarterButton = new JRadioButton(QUARTER_BUTTON_ACTION, selectedCoin instanceof Quarter);
-
+	
+		coinTypePanel.add(pennyButton);
 		coinTypePanel.add(nickelButton);
 		coinTypePanel.add(dimeButton);	
 		coinTypePanel.add(quarterButton);
 		southPanel.add(coinTypePanel);
 
+
 		// add button listeners
 		CoinTypeButtonListener coinTypeButtonListener = new CoinTypeButtonListener();
+		pennyButton.addActionListener(coinTypeButtonListener);
 		nickelButton.addActionListener(coinTypeButtonListener);
 		dimeButton.addActionListener(coinTypeButtonListener);
 		quarterButton.addActionListener(coinTypeButtonListener);
+		
 
 		// group the radio buttons
 		ButtonGroup coinTypeGroup = new ButtonGroup();
+		coinTypeGroup.add(pennyButton);
 		coinTypeGroup.add(nickelButton);
 		coinTypeGroup.add(dimeButton);
 		coinTypeGroup.add(quarterButton);
+
 
 		JPanel actionPanel = new JPanel();
 		actionPanel.setBorder(new TitledBorder("Action"));
@@ -104,6 +113,9 @@ public class AppWindow extends JFrame {
 		} else if (selectedCoin instanceof Quarter) {
 			coinCount = App.coinDispenser.getSlotQuarters().size();
 			maxAllowed = App.coinDispenser.maxQuarters;
+		} else if (selectedCoin instanceof Penny) {
+			coinCount = App.coinDispenser.getSlotPennies().size();
+			maxAllowed = App.coinDispenser.maxPennies;
 		}
 		insertButton.setEnabled(coinCount < maxAllowed);
 		removeButton.setEnabled(coinCount > 0);

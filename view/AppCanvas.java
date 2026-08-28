@@ -18,9 +18,10 @@ public class AppCanvas extends JPanel {
 
 	public static final int X_POS = 90;
 	public static final int Y_TITLE = 50;
-	public static final int Y_NICKEL = 100;
-	public static final int Y_DIME = 170;
-	public static final int Y_QUARTER = 240;
+	public static final int Y_NICKEL = 150;
+	public static final int Y_DIME = 200;
+	public static final int Y_QUARTER = 250;
+	public static final int Y_PENNY = 100;
 
 	final Font titleFont = new Font("Courier New", Font.BOLD, 30);
 	final Font coinFont = new Font("Courier New", Font.ITALIC, 14);
@@ -28,6 +29,7 @@ public class AppCanvas extends JPanel {
 	final Color nickColor = Color.RED;
 	final Color dimeColor = Color.BLUE;
 	final Color quarterColor = Color.MAGENTA;
+	final Color pennyColor = Color.ORANGE;
 	
 
 	
@@ -43,12 +45,15 @@ public class AppCanvas extends JPanel {
 		g2.drawString(title, X_POS, Y_TITLE);
 
 		g2.setFont(coinFont);
+		var pennyText = String.format("Pennies (%d of %d)", cd.getSlotPennies().size(), cd.maxPennies);
+		g2.drawString(pennyText, X_POS, Y_PENNY);
 		var nickelText = String.format("Nickels (%d of %d)", cd.getSlotNickels().size(), cd.maxNickels);
 		g2.drawString(nickelText, X_POS, Y_NICKEL);
 		var dimeText = String.format("Dimes (%d of %d)", cd.getSlotDimes().size(), cd.maxDimes);
 		g2.drawString(dimeText, X_POS, Y_DIME);
 		var quarterText = String.format("Quarters (%d of %d)", cd.getSlotQuarters().size(), cd.maxQuarters);
 		g2.drawString(quarterText, X_POS, Y_QUARTER);
+	
 	}
 
 	private void drawCoin(Graphics2D g2, model.Coin c) {
@@ -58,6 +63,10 @@ public class AppCanvas extends JPanel {
 	}
 
 	private void drawCoinSlots(Graphics2D g2) {
+		g2.setColor(pennyColor);
+		for (var c : App.coinDispenser.getSlotPennies()) {
+			drawCoin(g2, c);
+		}
 		g2.setColor(nickColor);
 		for (var c : App.coinDispenser.getSlotNickels()) {
 			drawCoin(g2, c);
@@ -70,7 +79,7 @@ public class AppCanvas extends JPanel {
 		for (var c : App.coinDispenser.getSlotQuarters()) {
 			drawCoin(g2, c);
 		}
-		
+	
 	}
 
 	@Override

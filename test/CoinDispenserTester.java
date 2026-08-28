@@ -1,22 +1,25 @@
 package test;
 
-import model.Coin;
 import model.CoinDispenser;
 import model.Dime;
 import model.Nickel;
+import model.Penny;
 import model.Quarter;
 
 public class CoinDispenserTester {
 	public static void main(String[] args) {
 		testNewDispenserIsEmpty();
 		testCoinValuesAndSizes();
+		testInsertPenny();
 		testInsertNickel();
 		testInsertDime();
 		testInsertQuarter();
 		testInsertDifferentCoinsAndCalculateBalance();
+		testCannotExceedPennyCapacity();
 		testCannotExceedNickelCapacity();
 		testCannotExceedDimeCapacity();
 		testCannotExceedQuarterCapacity();
+		testRemovePenny();
 		testRemoveNickel();
 		testRemoveDime();
 		testRemoveQuarter();
@@ -28,19 +31,23 @@ public class CoinDispenserTester {
 	}
 
 	public static void testNewDispenserIsEmpty() {
-		CoinDispenser dispenser = new CoinDispenser(2, 3, 4);
+		CoinDispenser dispenser = new CoinDispenser(2, 3, 4, 5);
 
 		check(dispenser.getSlotNickels().isEmpty(), "Nickel slot should start empty");
 		check(dispenser.getSlotDimes().isEmpty(), "Dime slot should start empty");
 		check(dispenser.getSlotQuarters().isEmpty(), "Quarter slot should start empty");
+		check(dispenser.getSlotPennies().isEmpty(), "Penny slot should start empty");
 		check(dispenser.getBalance() == 0, "New dispenser should have zero balance");
 	}
 
 	public static void testCoinValuesAndSizes() {
+		Penny penny = new Penny();
 		Nickel nickel = new Nickel();
 		Dime dime = new Dime();
 		Quarter quarter = new Quarter();
 
+		check(penny.getValue() == 1, "Penny should be worth 1");
+		check(penny.getSize() == 10, "Penny should have size 10");
 		check(nickel.getValue() == 5, "Nickel should be worth 5");
 		check(nickel.getSize() == 24, "Nickel should have size 24");
 		check(dime.getValue() == 10, "Dime should be worth 10");
@@ -49,8 +56,20 @@ public class CoinDispenserTester {
 		check(quarter.getSize() == 28, "Quarter should have size 28");
 	}
 
+	public static void testInsertPenny() {
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
+		Penny penny = new Penny();
+
+		dispenser.selectedCoin = penny;
+		dispenser.insertSelectedCoin();
+
+		check(dispenser.getSlotPennies().size() == 1, "One penny should be inserted");
+		check(dispenser.getSlotPennies().get(0) == penny, "Inserted penny should be stored");
+		check(dispenser.getBalance() == 1, "Balance should include the penny");
+	}
+
 	public static void testInsertNickel() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		Nickel nickel = new Nickel();
 
 		dispenser.selectedCoin = nickel;
@@ -62,7 +81,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testInsertDime() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		Dime dime = new Dime();
 
 		dispenser.selectedCoin = dime;
@@ -74,7 +93,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testInsertQuarter() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		Quarter quarter = new Quarter();
 
 		dispenser.selectedCoin = quarter;
@@ -86,8 +105,10 @@ public class CoinDispenserTester {
 	}
 
 	public static void testInsertDifferentCoinsAndCalculateBalance() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 
+		dispenser.selectedCoin = new Penny();
+		dispenser.insertSelectedCoin();
 		dispenser.selectedCoin = new Nickel();
 		dispenser.insertSelectedCoin();
 		dispenser.selectedCoin = new Dime();
@@ -95,11 +116,24 @@ public class CoinDispenserTester {
 		dispenser.selectedCoin = new Quarter();
 		dispenser.insertSelectedCoin();
 
-		check(dispenser.getBalance() == 40, "Balance should total all coin types");
+		check(dispenser.getBalance() == 41, "Balance should total all coin types including pennies");
+	}
+
+	public static void testCannotExceedPennyCapacity() {
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
+		dispenser.selectedCoin = new Penny();
+		dispenser.insertSelectedCoin();
+
+		try {
+			dispenser.insertSelectedCoin();
+			throw new AssertionError("Full penny slot should reject another penny");
+		} catch (IllegalStateException exception) {
+			check(dispenser.getSlotPennies().size() == 1, "Full penny slot should not grow");
+		}
 	}
 
 	public static void testCannotExceedNickelCapacity() {
-		CoinDispenser dispenser = new CoinDispenser(1, 1, 1);
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
 		dispenser.selectedCoin = new Nickel();
 		dispenser.insertSelectedCoin();
 
@@ -112,7 +146,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testCannotExceedDimeCapacity() {
-		CoinDispenser dispenser = new CoinDispenser(1, 1, 1);
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
 		dispenser.selectedCoin = new Dime();
 		dispenser.insertSelectedCoin();
 
@@ -125,7 +159,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testCannotExceedQuarterCapacity() {
-		CoinDispenser dispenser = new CoinDispenser(1, 1, 1);
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
 		dispenser.selectedCoin = new Quarter();
 		dispenser.insertSelectedCoin();
 
@@ -137,8 +171,18 @@ public class CoinDispenserTester {
 		}
 	}
 
+	public static void testRemovePenny() {
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
+		dispenser.selectedCoin = new Penny();
+		dispenser.insertSelectedCoin();
+		dispenser.removeSelectedCoin();
+
+		check(dispenser.getSlotPennies().isEmpty(), "Penny should be removed");
+		check(dispenser.getBalance() == 0, "Balance should decrease after removing penny");
+	}
+
 	public static void testRemoveNickel() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		dispenser.selectedCoin = new Nickel();
 		dispenser.insertSelectedCoin();
 		dispenser.removeSelectedCoin();
@@ -148,7 +192,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testRemoveDime() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		dispenser.selectedCoin = new Dime();
 		dispenser.insertSelectedCoin();
 		dispenser.removeSelectedCoin();
@@ -158,7 +202,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testRemoveQuarter() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
 		dispenser.selectedCoin = new Quarter();
 		dispenser.insertSelectedCoin();
 		dispenser.removeSelectedCoin();
@@ -168,7 +212,9 @@ public class CoinDispenserTester {
 	}
 
 	public static void testRemoveDifferentCoinsKeepsOtherSlots() {
-		CoinDispenser dispenser = new CoinDispenser(2, 2, 2);
+		CoinDispenser dispenser = new CoinDispenser(2, 2, 2, 2);
+		dispenser.selectedCoin = new Penny();
+		dispenser.insertSelectedCoin();
 		dispenser.selectedCoin = new Nickel();
 		dispenser.insertSelectedCoin();
 		dispenser.selectedCoin = new Dime();
@@ -179,14 +225,15 @@ public class CoinDispenserTester {
 		dispenser.selectedCoin = new Dime();
 		dispenser.removeSelectedCoin();
 
+		check(dispenser.getSlotPennies().size() == 1, "Removing a dime should keep the penny");
 		check(dispenser.getSlotNickels().size() == 1, "Removing a dime should keep the nickel");
 		check(dispenser.getSlotDimes().isEmpty(), "Dime should be removed from its slot");
 		check(dispenser.getSlotQuarters().size() == 1, "Removing a dime should keep the quarter");
-		check(dispenser.getBalance() == 30, "Balance should update after removing a dime");
+		check(dispenser.getBalance() == 31, "Balance should update after removing a dime");
 	}
 
 	public static void testCannotRemoveFromEmptySlots() {
-		CoinDispenser dispenser = new CoinDispenser(1, 1, 1);
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
 		dispenser.selectedCoin = new Nickel();
 
 		try {
@@ -198,7 +245,7 @@ public class CoinDispenserTester {
 	}
 
 	public static void testCannotInsertNullCoin() {
-		CoinDispenser dispenser = new CoinDispenser(1, 1, 1);
+		CoinDispenser dispenser = new CoinDispenser(1, 1, 1, 1);
 		dispenser.selectedCoin = null;
 
 		try {
